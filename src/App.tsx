@@ -1,58 +1,32 @@
-import { Route, Routes } from 'react-router-dom';
-import { Layout } from './components/Layout';
-import { RequireAuth } from './components/RequireAuth';
-import { HomePage } from './pages/HomePage';
-import { LoginPage } from './pages/LoginPage';
-import { SignupPage } from './pages/SignupPage';
-import { PatientDashboardPage } from './pages/PatientDashboardPage';
-import { DoctorDashboardPage } from './pages/DoctorDashboardPage';
-import { FacilityDashboardPage } from './pages/FacilityDashboardPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { ClaimAccountPage } from './pages/ClaimAccountPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+import { Outlet } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { I18nProvider } from './i18n/I18nProvider';
+import { HashRedirectShim } from './components/HashRedirectShim';
+import { ToastRegion } from './components/Toast';
+import { useAnalyticsPageview } from './hooks/useAnalyticsPageview';
+import { UpdatePromptContainer } from './pwa/UpdatePromptContainer';
 
+const useHashRouter = import.meta.env.VITE_USE_HASH_ROUTER === 'true';
+
+/**
+ * The root route's element (issue #112): app-wide providers and chrome that
+ * need router context. The route table itself lives in `src/routes/` and is
+ * mounted by a data router in `src/main.tsx`.
+ */
 export default function App() {
+  useAnalyticsPageview();
+
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="signup" element={<SignupPage />} />
-        <Route path="claim-account" element={<ClaimAccountPage />} />
-        <Route
-          path="patient/*"
-          element={
-            <RequireAuth allowedRoles={['patient']}>
-              <PatientDashboardPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="doctor/*"
-          element={
-            <RequireAuth allowedRoles={['doctor']}>
-              <DoctorDashboardPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="facility/*"
-          element={
-            <RequireAuth allowedRoles={['facility']}>
-              <FacilityDashboardPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="admin/*"
-          element={
-            <RequireAuth allowedRoles={['admin']}>
-              <AdminDashboardPage />
-            </RequireAuth>
-          }
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <I18nProvider>
+      <ErrorBoundary level="app">
+        <>
+          {!useHashRouter && <HashRedirectShim />}
+          <Outlet />
+          <UpdatePromptContainer />
+          {/* Toasts for background mutation results (issue #113). */}
+          <ToastRegion />
+        </>
+      </ErrorBoundary>
+    </I18nProvider>
   );
 }

@@ -8,134 +8,77 @@
 // schema.prisma yet; they're the smallest reasonable guess needed to build
 // a signup form, not a confirmed contract. Reconcile this file once
 // docforum-core actually defines them.
+//
+// The types live in ./models/, one file per feature (same sections this file
+// used to have). Import from here as before; add new types to the feature's
+// file, or a new file plus one line below (alphabetical).
 
-export type Role = 'patient' | 'doctor' | 'facility' | 'admin';
+export type * from './models/acting-for-profile';
+export type * from './models/active-sessions';
+export type * from './models/admin-audit';
+export type * from './models/admin-success-metrics';
+export type * from './models/admin-overview';
+export type * from './models/admin-users';
+export type * from './models/affected-appointments';
+export type * from './models/appointment-cancellation';
+export type * from './models/appointments';
+export type * from './models/booking';
+export type * from './models/care-thread-timeline';
+export type * from './models/catalogs';
+export type * from './models/closure-calendar';
+export type * from './models/confirm-receipt';
+export type * from './models/core';
+export type * from './models/data-export';
+export type * from './models/dependents';
+export type * from './models/doctor-core-flow';
+export type * from './models/doctor-directory';
+export type * from './models/doctor-practice-insights';
+export type * from './models/doctor-search';
+export type * from './models/doctor-verification';
+export type * from './models/doctor-verification-queue';
+export type * from './models/email-verification';
+export type * from './models/evaluated-feature-flags';
+export type * from './models/feature-flags-console';
+export type * from './models/facility-finder';
+export type * from './models/facility-integrations';
+export type * from './models/facility-payout-ledger';
+export type * from './models/facility-performance-insights';
+export type * from './models/facility-settings';
+export type * from './models/facility-staff';
+export type * from './models/first-run-onboarding';
+export type * from './models/follow-ups';
+export type * from './models/fulfilment-disputes';
+export type * from './models/health-profile';
+export type * from './models/intake';
+export type * from './models/invitation-redemption';
+export type * from './models/lab-results';
+export type * from './models/live-visit-queue';
+export type * from './models/messaging';
+export type * from './models/notification-centre';
+export type * from './models/notification-preferences';
+export type * from './models/order-issuance';
+export type * from './models/orders';
+export type * from './models/partial-fulfilment';
+export type * from './models/patient-appointment-view';
+export type * from './models/patient-orders';
+export type * from './models/patient-referrals';
+export type * from './models/pay-with-wallet';
+export type * from './models/payment-history';
+export type * from './models/payments';
+export type * from './models/phi-access-log';
+export type * from './models/prescription-source';
+export type * from './models/referral-inbox';
+export type * from './models/scan-to-verify-orders';
+export type * from './models/sent-referrals';
+export type * from './models/session-idle-timeout';
+export type * from './models/specialty-verification-review';
+export type * from './models/stuck-referrals';
+export type * from './models/system-health';
+export type * from './models/two-factor';
+export type * from './models/typed-client-aliases';
+export type * from './models/waitlist';
 
-/** Roles a user may self-register as. Facility accounts are admin-invited
- * only (PRD OQ-2) — there is deliberately no self-serve facility signup. */
-export type SelfServeRole = Extract<Role, 'patient' | 'doctor'>;
-
-export interface User {
-  id: string;
-  email: string;
-  role: Role;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type VerificationStatus = 'pending' | 'verified' | 'rejected';
-
-export interface PatientProfile {
-  id: string;
-  userId: string;
-  fullName: string; // assumed — not yet in schema.prisma
-  dateOfBirth?: string; // assumed — not yet in schema.prisma
-}
-
-export interface DoctorProfile {
-  id: string;
-  userId: string;
-  fullName: string; // assumed — not yet in schema.prisma
-  verificationStatus: VerificationStatus;
-}
-
-export type FacilityType = 'lab' | 'pharmacy';
-
-export interface FacilityProfile {
-  id: string;
-  userId: string;
-  name: string; // assumed — not yet in schema.prisma
-  type: FacilityType;
-}
-
-// --- Dependents (Phase W2 — assumed, docforum-core#42 not landed yet) ------
-
-export type Relationship = 'parent' | 'guardian' | 'carer';
-
-export type HandoverStatus = 'not_eligible' | 'eligible' | 'invited' | 'claimed';
-
-export interface Dependent {
-  id: string;
-  guardianProfileId: string;
-  fullName: string;
-  dateOfBirth: string;
-  relationship: Relationship;
-  handoverStatus: HandoverStatus;
-  claimEmail?: string;
-  claimInviteExpiresAt?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface DependentInput {
-  fullName: string;
-  dateOfBirth: string;
-  relationship: Relationship;
-}
-
-// --- Health profile (Phase W2 — assumed, docforum-core#59 not landed yet) ---
-
-export type HealthSectionKey = 'allergies' | 'conditions' | 'medications';
-
-export interface HealthEntry {
-  id: string;
-  patientProfileId: string;
-  section: HealthSectionKey;
-  name: string;
-  details?: string;
-  version: number;
-  previousValue?: string;
-  updatedAt: string;
-  createdAt: string;
-}
-
-export interface HealthEntryInput {
-  section: HealthSectionKey;
-  name: string;
-  details?: string;
-}
-
-// --- Acting-for profile (Phase W2 — client-only UI state + API scoping) ----
-
-export interface ActingProfile {
-  id: string;
-  fullName: string;
-  isSelf: boolean;
-}
-
-// --- Payments (Phase 5.5 in docforum-core — real, not assumed. See that
-// repo's docs/adr/0004-custodial-payments-v1.md) ---------------------------
-// Custodial v1: docforum-core holds its own Stellar identities; this repo
-// never calls Stellar/docforum-escrow directly (hard rule 1 above).
-// WalletLink is scoped to the facility (the on-chain payee), not a patient.
-
-export interface WalletLink {
-  id: string;
-  facilityId: string;
-  stellarPublicKey: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type OrderTypeForPayment = 'prescription' | 'lab_order';
-export type PaymentIntentStatus = 'created' | 'escrowed' | 'released' | 'refunded' | 'failed';
-
-export interface PaymentIntent {
-  id: string;
-  orderType: OrderTypeForPayment;
-  // Opaque — Prescription/LabOrder don't exist as real records in
-  // docforum-core yet (Phase 4). Not validated against anything there.
-  orderId: string;
-  status: PaymentIntentStatus;
-  patientProfileId: string;
-  facilityId: string;
-  // Raw stroops (native XLM's smallest unit), sent/received as a string
-  // over JSON — matches docforum-core's BigInt field exactly, no
-  // decimal/currency conversion.
-  amountStroops: string;
-  escrowId: string | null;
-  stellarTxHash: string | null;
-  sorobanContractId: string | null;
-  createdAt: string;
-  updatedAt: string;
+/** Response body of the password-reset endpoints (issue #387). */
+export interface PasswordResetMessage {
+  message: string;
 }
